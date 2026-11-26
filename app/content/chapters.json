@@ -1,0 +1,50 @@
+[
+  {
+    "num": 1,
+    "slug": "ch1",
+    "title": "음이름과 반음·온음",
+    "file": "chapters/ch1.mdx"
+  },
+  {
+    "num": 2,
+    "slug": "ch2",
+    "title": "메이저 스케일과 마이너 스케일",
+    "file": "chapters/ch2.mdx"
+  },
+  {
+    "num": 3,
+    "slug": "ch3",
+    "title": "음정",
+    "file": "chapters/ch3.mdx"
+  },
+  {
+    "num": 4,
+    "slug": "ch4",
+    "title": "코드 구성음과 코드 표기법",
+    "file": "chapters/ch4.mdx"
+  },
+  {
+    "num": 5,
+    "slug": "ch5",
+    "title": "슬래시 코드와 자리바꿈",
+    "file": "chapters/ch5.mdx"
+  },
+  {
+    "num": 6,
+    "slug": "ch6",
+    "title": "다이아토닉 코드 (Diatonic Chord)",
+    "file": "chapters/ch6.mdx"
+  },
+  {
+    "num": 7,
+    "slug": "ch7",
+    "title": "키 찾기와 키 바꾸기",
+    "file": "chapters/ch7.mdx"
+  },
+  {
+    "num": 8,
+    "slug": "ch8",
+    "title": "세븐스 코드",
+    "file": "chapters/ch8.mdx"
+  }
+]

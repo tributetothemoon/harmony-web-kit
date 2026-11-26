@@ -1,0 +1,13 @@
+.DS_Store
+.env
+/node_modules/
+
+# React Router
+/.react-router/
+/build/
+
+# 그림 생성 스크립트
+__pycache__/
+
+# Claude Code 개인 설정
+.claude/settings.local.json

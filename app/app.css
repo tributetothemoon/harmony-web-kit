@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@plugin "@tailwindcss/typography";
+
+/* 다크 모드: <html data-theme="dark">. 초기값은 root.tsx의 인라인 스크립트가 시스템 설정/저장값으로 정합니다. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * 디자인 토큰. book/book.css의 색을 이어받았습니다.
+ * 도수 색(--color-deg-*)은 figures/gen.py의 DEGREE와 같은 뜻이므로 모든 그림에서 일관되게 씁니다.
+ */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-paper-tint: var(--paper-tint);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-deg-root: var(--deg-root);
+  --color-deg-third: var(--deg-third);
+  --color-deg-fifth: var(--deg-fifth);
+  --color-deg-seventh: var(--deg-seventh);
+  --color-deg-other: var(--deg-other);
+
+  --color-key-white: var(--key-white);
+  --color-key-black: var(--key-black);
+}
+
+:root {
+  --ink: #26251f;
+  --soft: #5f5e5a;
+  --muted: #9a988f;
+  --line: #dedbd2;
+  --paper: #ffffff;
+  --paper-tint: #f6f4ef;
+  --accent: #d85a30;
+  --accent-soft: #fbeee8;
+
+  --deg-root: #d85a30;
+  --deg-third: #1d9e75;
+  --deg-fifth: #534ab7;
+  --deg-seventh: #ba7517;
+  --deg-other: #888780;
+
+  --key-white: #ffffff;
+  --key-black: #2c2c2a;
+  --key-black-sub: #d3d1c7;
+  /* 흰 건반 위 글자 (다크 모드에서도 흰 건반은 밝으므로 따로 둠) */
+  --key-ink: #26251f;
+  --key-muted: #9a988f;
+  /* 재생 중 눌린 건반 */
+  --key-pressed: #f9d9cb;
+  --key-black-pressed: #7a4632;
+
+  /* 그림 전용 (app/components/figures/colors.ts) */
+  --tone: #5f5e5a;
+  --deg-bass: #2c2c2a;
+  --q-major: #185fa5;
+  --q-minor: #993556;
+  --q-dom: #0f6e56;
+  --q-dim: #5f5e5a;
+  --dot-accidental: #f1efe8;
+  --inlay: #edebe4;
+  --on-color: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ink: #ecebe6;
+  --soft: #b9b7ae;
+  --muted: #858378;
+  --line: #3a3934;
+  --paper: #191815;
+  --paper-tint: #22211d;
+  --accent: #ef7a50;
+  --accent-soft: #3a2419;
+
+  --deg-root: #ef7a50;
+  --deg-third: #3cc495;
+  --deg-fifth: #8b83e6;
+  --deg-seventh: #e0a040;
+  --deg-other: #9a988f;
+
+  --key-white: #e9e7e0;
+  --key-black: #2a2925;
+  --key-black-sub: #a8a69d;
+  --key-ink: #26251f;
+  --key-muted: #7d7b72;
+  --key-pressed: #eebda7;
+  --key-black-pressed: #8a4e37;
+
+  --tone: #77756d;
+  --deg-bass: #56554f;
+  --q-major: #3d82cc;
+  --q-minor: #c0557c;
+  --q-dom: #24a07f;
+  --q-dim: #77756d;
+  --dot-accidental: #33322d;
+  --inlay: #2c2b27;
+  --on-color: #ffffff;
+  color-scheme: dark;
+}
+
+html {
+  @apply bg-paper font-sans text-ink antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* 본문 조판: typography 플러그인 색을 토큰에 연결 */
+.prose {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--soft);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--muted);
+  --tw-prose-bullets: var(--muted);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--accent);
+  --tw-prose-captions: var(--soft);
+  --tw-prose-code: var(--ink);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+}
+
+.prose blockquote {
+  @apply not-italic font-normal rounded-r-lg bg-accent-soft py-1;
+}
+.prose blockquote p::before,
+.prose blockquote p::after {
+  content: none;
+}
+
+/* 넓은 표는 페이지 전체가 아니라 표만 가로로 스크롤 (모바일) */
+.prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.prose th,
+.prose td {
+  white-space: nowrap;
+}
+
+/* typography 플러그인이 인라인 코드 앞뒤에 붙이는 ` 장식 제거 */
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none;
+}
+.prose :where(code) {
+  @apply rounded bg-paper-tint px-1 py-0.5 font-medium;
+}
+
+/* 재생 효과: 눌린 건반·표시가 살짝 내려감 (PianoKeys, useSequence) */
+.press {
+  transition: transform 110ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.press[data-pressed] {
+  transform: translateY(3px);
+}
+.press-mark[data-pressed] {
+  transform: translateY(3px) scale(1.18);
+}
+.press-fill {
+  transition: fill 110ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press-fill {
+    transition: none;
+  }
+  .press[data-pressed],
+  .press-mark[data-pressed] {
+    transform: none;
+  }
+}
+
+/* 재생 효과: 울리는 줄이 떨림 (FretboardBase activeString) */
+@keyframes string-vibrate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-1.8px);
+  }
+  75% {
+    transform: translateY(1.8px);
+  }
+}
+.string-vibrate {
+  animation: string-vibrate 70ms linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .string-vibrate {
+    animation: none;
+  }
+}
