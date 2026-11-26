@@ -1,0 +1,78 @@
+@font-face { font-family: Pretendard; font-weight: 400; src: url(node_modules/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2); }
+@font-face { font-family: Pretendard; font-weight: 500; src: url(node_modules/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2); }
+@font-face { font-family: Pretendard; font-weight: 600; src: url(node_modules/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2); }
+@font-face { font-family: Pretendard; font-weight: 700; src: url(node_modules/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2); }
+@font-face { font-family: Pretendard; font-weight: 800; src: url(node_modules/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2); }
+
+:root {
+  --ink: #26251f; --soft: #5f5e5a; --muted: #9a988f; --line: #dedbd2;
+  --accent: #D85A30; --accent-soft: #FBEEE8; --paper-tint: #F6F4EF;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 22mm 24mm 22mm;
+  @bottom-center { content: counter(page); font: 400 8.5pt Pretendard; color: #9a988f; }
+  @top-right { content: string(chapnum) "  ·  " string(chapter); font: 500 8pt Pretendard; color: #9a988f; letter-spacing: 0.02em; }
+}
+@page cover { margin: 0; @bottom-center { content: none; } @top-right { content: none; } }
+@page :first { @bottom-center { content: none; } }
+@page chapter-start { @top-right { content: none; } }
+
+html { font-family: Pretendard, 'Noto Sans CJK KR', sans-serif; color: var(--ink); }
+body { font-size: 10pt; line-height: 1.78; letter-spacing: -0.005em; word-break: keep-all; overflow-wrap: break-word;
+       font-feature-settings: "ss06"; -webkit-font-smoothing: antialiased; }
+
+p { margin: 0 0 0.85em; orphans: 2; widows: 2; }
+strong { font-weight: 600; }
+a { color: var(--accent); text-decoration: none; }
+
+/* 표지 */
+.cover { page: cover; height: 297mm; position: relative; background: #fff; break-after: page; }
+.cover-top { position: absolute; top: 32mm; left: 26mm; font: 600 8.5pt Pretendard; letter-spacing: 0.28em; color: var(--accent); }
+.cover-title { position: absolute; top: 92mm; left: 24mm; margin: 0; font: 800 46pt/1.12 Pretendard; letter-spacing: -0.035em; }
+.cover-sub { position: absolute; top: 150mm; left: 26mm; font: 500 12pt Pretendard; color: var(--soft); letter-spacing: -0.005em; }
+.cover-keys { position: absolute; bottom: 0; left: 0; width: 210mm; height: 58mm; }
+.cover-keys svg { display: block; width: 100%; height: 100%; }
+.cover-foot { position: absolute; bottom: 66mm; left: 26mm; font: 500 9pt Pretendard; color: var(--muted); letter-spacing: 0.1em; }
+
+/* 장 제목 */
+h2 { break-before: page; margin: 0 0 14mm; padding-top: 18mm; font-weight: 700; }
+h2 .chap-num { string-set: chapnum content(text); }
+h2 .chap-title { string-set: chapter content(text); }
+h2 .chap-num { display: block; font: 700 11pt Pretendard; color: var(--accent); letter-spacing: 0.12em; margin-bottom: 4mm; }
+h2 .chap-title { display: block; font: 800 25pt/1.25 Pretendard; letter-spacing: -0.03em; padding-bottom: 6mm; border-bottom: 1.4pt solid var(--ink); }
+h2.intro { font: 800 25pt/1.25 Pretendard; letter-spacing: -0.03em; padding-bottom: 6mm; border-bottom: 1.4pt solid var(--ink); }
+
+h3 { font: 700 14pt/1.4 Pretendard; letter-spacing: -0.02em; margin: 11mm 0 4mm; break-after: avoid; }
+h4 { font: 700 11.5pt/1.45 Pretendard; letter-spacing: -0.015em; margin: 8mm 0 3mm; color: var(--ink); break-after: avoid;
+     padding-left: 3mm; border-left: 2.4pt solid var(--accent); }
+.label { font-weight: 700; font-size: 10.5pt; margin: 6mm 0 2.5mm; break-after: avoid; letter-spacing: -0.01em; }
+
+ul, ol { margin: 0 0 0.9em; padding-left: 1.3em; }
+li { margin: 0.25em 0; }
+li p { margin: 0; }
+li::marker { color: var(--muted); }
+
+/* 표 */
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 6mm; font-size: 9pt; line-height: 1.5; break-inside: avoid; }
+thead th { background: var(--paper-tint); font-weight: 600; color: var(--ink); }
+th, td { border-bottom: 0.6pt solid var(--line); padding: 2.2mm 2.4mm; text-align: left; vertical-align: top; }
+thead th { border-bottom: 1pt solid var(--ink); }
+th p, td p { margin: 0; }
+
+/* 그림 */
+figure { margin: 5mm auto 6mm; break-inside: avoid; }
+figure svg { display: block; width: 100%; height: auto; }
+figure svg rect.bg { fill: transparent; }
+figcaption { font-size: 8pt; color: var(--muted); text-align: center; margin-top: 1.5mm; letter-spacing: 0; }
+
+/* 팁·규칙 박스 */
+blockquote { margin: 5mm 0 6mm; padding: 4.5mm 5.5mm 3.5mm; background: var(--paper-tint); border-radius: 2.5mm; break-inside: avoid; font-size: 9.4pt; line-height: 1.7; }
+blockquote .label { margin: 0 0 2mm; font-size: 10pt; color: var(--ink); }
+blockquote.tip { background: var(--accent-soft); }
+blockquote.tip .label { color: #993C1D; }
+blockquote p:last-child, blockquote ul:last-child { margin-bottom: 0; }
+
+/* 장 정리 */
+h3[id$="정리"] { color: var(--accent); }
