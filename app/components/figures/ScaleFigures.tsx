@@ -215,7 +215,10 @@ const WORLD_SCALES: ScaleRow[] = [
   { name: "블루스", scale: "minor blues", colorTones: [6] },
 ];
 
-/** 비교 그림의 한 줄: 스케일 이름 + 12반음 띠 + 오른쪽 ▶ 버튼. 줄 어디를 눌러도 재생됩니다. */
+/** 왼쪽 재생 버튼의 크기. 이름 글자는 버튼 오른쪽에서 시작합니다. */
+const PLAY_BTN = { w: 76, h: 32, gap: 12 };
+
+/** 비교 그림의 한 줄: [▶ 듣기 버튼] + 스케일 이름 + 12반음 띠. 줄 어디를 눌러도 재생됩니다. */
 function ScaleBandRow({
   row,
   tonic,
@@ -239,8 +242,8 @@ function ScaleBandRow({
   );
   // 마지막 단계(한 옥타브 위 으뜸음)는 으뜸음 점이 다시 눌립니다
   const pressed = seq.step < 0 ? undefined : seq.step < semis.length ? semis[seq.step] : 0;
-  const bandRight = x0 + 12 * cw;
-  const cx = bandRight + 30;
+  const { w: bw, h: bh } = PLAY_BTN;
+  const icon = 14; // 버튼 안 아이콘 왼쪽 x
   return (
     <Playable label={row.name} onPlay={seq.toggle}>
       <rect x={x0} y={y - 22} width={12 * cw} height={44} rx={8} fill={C.tint} stroke={C.line} />
@@ -255,7 +258,7 @@ function ScaleBandRow({
           strokeOpacity={0.6}
         />
       ))}
-      <Label x={0} y={y} anchor="start" weight={bold ? 600 : 400}>
+      <Label x={bw + PLAY_BTN.gap} y={y} anchor="start" weight={bold ? 600 : 400}>
         {row.name}
       </Label>
       {semis.map((s) => (
@@ -269,30 +272,52 @@ function ScaleBandRow({
           />
         </g>
       ))}
-      {/* 재생 버튼: ▶ (대기) → … (불러오는 중) → ■ (재생 중) */}
-      <circle cx={cx} cy={y} r={16} fill={C.accent} />
-      {seq.state === "idle" && (
-        <path d={`M${cx - 4} ${y - 7} L${cx + 7} ${y} L${cx - 4} ${y + 7} Z`} fill={C.onColor} />
-      )}
-      {seq.state === "playing" && (
-        <rect x={cx - 6} y={y - 6} width={12} height={12} rx={2} fill={C.onColor} />
-      )}
-      {seq.state === "loading" && (
-        <Label x={cx} y={y - 2} size={16} fill={C.onColor} weight={700}>
-          …
-        </Label>
-      )}
+      {/*
+        재생 버튼. 루트 점(주황 원)과 헷갈리지 않게 알약 모양 + 글자색 반전 색으로 하고, "듣기" 글자를 함께 둡니다.
+        ▶ 듣기 (대기) → … (불러오는 중) → ■ 정지 (재생 중, 주황)
+      */}
+      <g className="transition-opacity hover:opacity-80">
+        <rect
+          x={0}
+          y={y - bh / 2}
+          width={bw}
+          height={bh}
+          rx={bh / 2}
+          fill={seq.state === "playing" ? C.accent : C.ink}
+        />
+        {seq.state === "idle" && (
+          <path d={`M${icon} ${y - 7} L${icon + 11} ${y} L${icon} ${y + 7} Z`} fill={C.paper} />
+        )}
+        {seq.state === "playing" && (
+          <rect x={icon} y={y - 6} width={12} height={12} rx={2} fill={C.onColor} />
+        )}
+        {seq.state === "loading" ? (
+          <Label x={bw / 2} y={y - 2} size={18} fill={C.paper} weight={700}>
+            …
+          </Label>
+        ) : (
+          <Label
+            x={icon + 20 + (bw - icon - 20 - 10) / 2}
+            y={y}
+            size={14}
+            fill={seq.state === "playing" ? C.onColor : C.paper}
+            weight={700}
+          >
+            {seq.state === "playing" ? "정지" : "듣기"}
+          </Label>
+        )}
+      </g>
     </Playable>
   );
 }
 
-/** 같은 으뜸음 위에서 여러 스케일을 12반음 띠로 비교. 줄의 ▶ 버튼(또는 줄)을 누르면 그 스케일이 한 음씩 납니다. */
+/** 같은 으뜸음 위에서 여러 스케일을 12반음 띠로 비교. 줄 왼쪽의 "▶ 듣기" 버튼(또는 줄)을 누르면 그 스케일이 한 음씩 납니다. */
 export function ScaleComparison({ tonic = "C", rows = WORLD_SCALES }: { tonic?: string; rows?: ScaleRow[] }) {
-  const x0 = 250;
   const cw = 52;
   const rh = 62;
   const y0 = 40;
-  const W = x0 + 12 * cw + 60; // 오른쪽에 ▶ 버튼 자리
+  const x0 = PLAY_BTN.w + PLAY_BTN.gap + 215; // 버튼 + 이름(가장 긴 이름 약 205) 다음부터 띠
+  const W = x0 + 12 * cw + 4;
   return (
     <>
       <Svg width={W} height={y0 + rows.length * rh + 4} label="같은 C 위에서 비교한 여러 나라의 스케일">
@@ -318,7 +343,6 @@ export function ScaleComparison({ tonic = "C", rows = WORLD_SCALES }: { tonic?: 
           { color: C.root, label: "루트 (Root)" },
           { color: C.tone, label: "스케일 음" },
           { color: C.seventh, label: "그 스케일의 색깔을 만드는 음" },
-          { color: C.accent, label: "▶ 눌러서 듣기" },
         ]}
       />
     </>
