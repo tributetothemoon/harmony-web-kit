@@ -215,15 +215,84 @@ const WORLD_SCALES: ScaleRow[] = [
   { name: "블루스", scale: "minor blues", colorTones: [6] },
 ];
 
-/** 같은 으뜸음 위에서 여러 스케일을 12반음 띠로 비교. 줄을 누르면 그 스케일이 납니다. */
+/** 비교 그림의 한 줄: 스케일 이름 + 12반음 띠 + 오른쪽 ▶ 버튼. 줄 어디를 눌러도 재생됩니다. */
+function ScaleBandRow({
+  row,
+  tonic,
+  y,
+  x0,
+  cw,
+  bold,
+}: {
+  row: ScaleRow;
+  tonic: string;
+  y: number;
+  x0: number;
+  cw: number;
+  bold: boolean;
+}) {
+  const semis = Scale.get(`${tonic} ${row.scale}`).intervals.map((iv) => Interval.semitones(iv) ?? 0);
+  const base = Note.midi(`${tonic}4`) ?? 60;
+  const seq = useSequence(
+    [...semis, 12].map((s) => Note.fromMidi(base + s)),
+    { interval: 0.35 },
+  );
+  // 마지막 단계(한 옥타브 위 으뜸음)는 으뜸음 점이 다시 눌립니다
+  const pressed = seq.step < 0 ? undefined : seq.step < semis.length ? semis[seq.step] : 0;
+  const bandRight = x0 + 12 * cw;
+  const cx = bandRight + 30;
+  return (
+    <Playable label={row.name} onPlay={seq.toggle}>
+      <rect x={x0} y={y - 22} width={12 * cw} height={44} rx={8} fill={C.tint} stroke={C.line} />
+      {FLAT_NAMES.slice(1).map((n, i) => (
+        <line
+          key={n}
+          x1={x0 + (i + 1) * cw}
+          y1={y - 22}
+          x2={x0 + (i + 1) * cw}
+          y2={y + 22}
+          stroke={C.line}
+          strokeOpacity={0.6}
+        />
+      ))}
+      <Label x={0} y={y} anchor="start" weight={bold ? 600 : 400}>
+        {row.name}
+      </Label>
+      {semis.map((s) => (
+        <g key={s} className="press press-mark" data-pressed={pressed === s || undefined}>
+          <Dot
+            x={x0 + (s + 0.5) * cw}
+            y={y}
+            fill={s === 0 ? C.root : row.colorTones?.includes(s) ? C.seventh : C.tone}
+            label={FLAT_NAMES[s]}
+            size={13}
+          />
+        </g>
+      ))}
+      {/* 재생 버튼: ▶ (대기) → … (불러오는 중) → ■ (재생 중) */}
+      <circle cx={cx} cy={y} r={16} fill={C.accent} />
+      {seq.state === "idle" && (
+        <path d={`M${cx - 4} ${y - 7} L${cx + 7} ${y} L${cx - 4} ${y + 7} Z`} fill={C.onColor} />
+      )}
+      {seq.state === "playing" && (
+        <rect x={cx - 6} y={y - 6} width={12} height={12} rx={2} fill={C.onColor} />
+      )}
+      {seq.state === "loading" && (
+        <Label x={cx} y={y - 2} size={16} fill={C.onColor} weight={700}>
+          …
+        </Label>
+      )}
+    </Playable>
+  );
+}
+
+/** 같은 으뜸음 위에서 여러 스케일을 12반음 띠로 비교. 줄의 ▶ 버튼(또는 줄)을 누르면 그 스케일이 한 음씩 납니다. */
 export function ScaleComparison({ tonic = "C", rows = WORLD_SCALES }: { tonic?: string; rows?: ScaleRow[] }) {
-  const lx = 0;
   const x0 = 250;
   const cw = 52;
   const rh = 62;
   const y0 = 40;
-  const W = x0 + 12 * cw + 4;
-  const base = Note.midi(`${tonic}4`) ?? 60;
+  const W = x0 + 12 * cw + 60; // 오른쪽에 ▶ 버튼 자리
   return (
     <>
       <Svg width={W} height={y0 + rows.length * rh + 4} label="같은 C 위에서 비교한 여러 나라의 스케일">
@@ -232,52 +301,25 @@ export function ScaleComparison({ tonic = "C", rows = WORLD_SCALES }: { tonic?: 
             {n}
           </Label>
         ))}
-        {rows.map((row, r) => {
-          const y = y0 + r * rh + rh / 2;
-          const semis = Scale.get(`${tonic} ${row.scale}`).intervals.map((iv) => Interval.semitones(iv) ?? 0);
-          return (
-            <Playable
-              key={row.name}
-              label={row.name}
-              arpeggio={0.22}
-              pitches={[...semis, 12].map((s) => Note.fromMidi(base + s))}
-            >
-              <rect x={x0} y={y - 22} width={12 * cw} height={44} rx={8} fill={C.tint} stroke={C.line} />
-              {FLAT_NAMES.slice(1).map((n, i) => (
-                <line
-                  key={n}
-                  x1={x0 + (i + 1) * cw}
-                  y1={y - 22}
-                  x2={x0 + (i + 1) * cw}
-                  y2={y + 22}
-                  stroke={C.line}
-                  strokeOpacity={0.6}
-                />
-              ))}
-              <Label x={lx} y={y} anchor="start" weight={r === 0 ? 400 : 600}>
-                {row.name}
-              </Label>
-              {semis.map((s) => (
-                <Dot
-                  key={s}
-                  x={x0 + (s + 0.5) * cw}
-                  y={y}
-                  fill={s === 0 ? C.root : row.colorTones?.includes(s) ? C.seventh : C.tone}
-                  label={FLAT_NAMES[s]}
-                  size={13}
-                />
-              ))}
-            </Playable>
-          );
-        })}
+        {rows.map((row, r) => (
+          <ScaleBandRow
+            key={row.name}
+            row={row}
+            tonic={tonic}
+            y={y0 + r * rh + rh / 2}
+            x0={x0}
+            cw={cw}
+            bold={r > 0}
+          />
+        ))}
       </Svg>
       <Legend
         items={[
           { color: C.root, label: "루트 (Root)" },
           { color: C.tone, label: "스케일 음" },
           { color: C.seventh, label: "그 스케일의 색깔을 만드는 음" },
+          { color: C.accent, label: "▶ 눌러서 듣기" },
         ]}
-        note="줄을 눌러 듣기"
       />
     </>
   );
