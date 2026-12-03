@@ -55,7 +55,6 @@ export function Staff({ abc, highlight = [], pitches, label, width = 300 }: Prop
     <button
       type="button"
       onClick={() => play(pitches, { arpeggio: 0.35 })}
-      aria-label={`${label} (눌러서 듣기)`}
       className="cursor-pointer rounded-lg"
     >
       {staff}
